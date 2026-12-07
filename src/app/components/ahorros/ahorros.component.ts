@@ -95,7 +95,8 @@ export class AhorrosComponent implements OnInit, OnDestroy {
     );
 
     this.ahorrosList$ = data$.pipe(
-      map(([_, __, ahorros]) => ahorros)
+      // #97: los más nuevos primero; copia porque Apollo congela el array de su caché.
+      map(([_, __, ahorros]) => [...ahorros].sort((a, b) => (b.fecha ?? '').localeCompare(a.fecha ?? '')))
     );
 
     this.totalGastosPagados$ = data$.pipe(

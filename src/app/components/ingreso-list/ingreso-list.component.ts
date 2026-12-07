@@ -115,7 +115,7 @@ export class IngresoListComponent implements OnInit, OnDestroy {
 
           // 3. Filtrar por rango de fechas
           return enRango(i.fecha, fechaInicio, fechaFin);
-        });
+        }).sort((a, b) => (b.fecha ?? '').localeCompare(a.fecha ?? '')); // #97: los más nuevos primero
       })
     );
 

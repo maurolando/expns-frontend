@@ -145,15 +145,14 @@
       </mat-card-content>
     </mat-card>
 
-    <mat-card class="stat-card savings mat-elevation-z3">
+    <!-- #95: solo aparece cuando hay algo ahorrado -->
+    <mat-card class="stat-card savings mat-elevation-z3" *ngIf="(totalSavings$ | async) as ahorro">
       <mat-card-header>
         <mat-icon mat-card-avatar>savings</mat-icon>
         <mat-card-title>Ahorro Total</mat-card-title>
       </mat-card-header>
       <mat-card-content>
-        <ng-container *ngIf="{ v: totalSavings$ | async } as d">
-          <h2 *ngIf="d.v !== null; else cargandoMonto" [appContador]="d.v"></h2>
-        </ng-container>
+        <h2 [appContador]="ahorro"></h2>
         <p class="last-record">
           Acumulado en contenedor
         </p>

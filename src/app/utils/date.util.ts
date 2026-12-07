@@ -40,3 +40,9 @@ export function periodoDe(fecha: Date, diaInicio: number): { mes: number; anio: 
   const ref = fecha.getDate() >= diaInicio ? fecha : new Date(fecha.getFullYear(), fecha.getMonth() - 1, 1);
   return { mes: ref.getMonth() + 1, anio: ref.getFullYear() };
 }
+
+/** #96: primer y último día del mes del hogar que contiene la fecha (con inicio 4: del 4/11 al 3/12). */
+export function rangoDelPeriodo(fecha: Date, diaInicio: number): { desde: Date; hasta: Date } {
+  const { mes, anio } = periodoDe(fecha, diaInicio);
+  return { desde: new Date(anio, mes - 1, diaInicio), hasta: new Date(anio, mes, diaInicio - 1) };
+}

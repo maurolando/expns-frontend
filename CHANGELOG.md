@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.18.0](https://github.com/maurolando/expns-frontend/compare/v1.17.0...v1.18.0) (2026-12-07)
+
+
+### Features
+
+* gastos, ingresos y ahorros se listan de lo más nuevo a lo más viejo ([#97](https://github.com/maurolando/expns-frontend/issues/97)) ([8d368fa](https://github.com/maurolando/expns-frontend/commit/8d368fae748b0cbf96f9d25ff46f117adb3c0766))
+* la card de ahorro total solo aparece si hay algo ahorrado ([#95](https://github.com/maurolando/expns-frontend/issues/95)) ([48bff0a](https://github.com/maurolando/expns-frontend/commit/48bff0a1b2b74e40ce83fe1e9bad817434abaa96))
+* las listas de gastos e ingresos arrancan en el mes del hogar ([#96](https://github.com/maurolando/expns-frontend/issues/96)) ([4a6e8a2](https://github.com/maurolando/expns-frontend/commit/4a6e8a2963834c2ab2b6ad355b2432ced508664f))
+
 ## [1.17.0](https://github.com/maurolando/expns-frontend/compare/v1.16.0...v1.17.0) (2026-11-28)
 
 

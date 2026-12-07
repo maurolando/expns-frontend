@@ -1,9 +1,11 @@
 import { Component, OnInit, AfterViewInit, OnDestroy, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
+import { HogarService } from 'src/app/services/hogar/hogar.service';
+import { rangoDelPeriodo } from 'src/app/utils/date.util';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
-import { Observable, combineLatest, Subject } from 'rxjs';
+import { Observable, combineLatest, Subject, defer } from 'rxjs';
 import { map, startWith, takeUntil } from 'rxjs/operators';
 import { ExpenseService, Gasto, Categoria } from 'src/app/services/expense/expense.service';
 import { PersonaService, Persona } from 'src/app/services/persona/persona.service';
@@ -45,6 +47,7 @@ export class ExpenseListComponent implements OnInit, AfterViewInit, OnDestroy {
 
   constructor(
     private service: ExpenseService, 
+    private hogarService: HogarService,
     private personaService: PersonaService,
     private dialog: MatDialog,
     private notify: NotificationService,
@@ -66,9 +69,17 @@ export class ExpenseListComponent implements OnInit, AfterViewInit, OnDestroy {
     const filterChanges$ = combineLatest([
       this.personaFilter.valueChanges.pipe(startWith('')),
       this.categoriaFilter.valueChanges.pipe(startWith('')),
-      this.fechaInicioFilter.valueChanges.pipe(startWith(null)),
-      this.fechaFinFilter.valueChanges.pipe(startWith(null))
+      // defer: quien se suscriba después de que llegue el mes del hogar arranca con ese rango.
+      defer(() => this.fechaInicioFilter.valueChanges.pipe(startWith(this.fechaInicioFilter.value))),
+      defer(() => this.fechaFinFilter.valueChanges.pipe(startWith(this.fechaFinFilter.value)))
     ]).pipe(takeUntil(this.destroy$));
+
+    // #96: arranca en el mes del hogar; "Limpiar filtros" vuelve a mostrar todo el historial.
+    this.hogarService.getConfig().pipe(takeUntil(this.destroy$)).subscribe(config => {
+      const { desde, hasta } = rangoDelPeriodo(new Date(), config.diaInicioMes);
+      this.fechaInicioFilter.setValue(desde);
+      this.fechaFinFilter.setValue(hasta);
+    });
 
     this.hasActiveFilters$ = filterChanges$.pipe(
       map(([p, c, fi, ff]) => !!(p || c || fi || ff))

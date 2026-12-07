@@ -127,7 +127,7 @@ export class ExpenseListComponent implements OnInit, AfterViewInit, OnDestroy {
             }
           }
           return true;
-        });
+        }).sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')); // #97: los más nuevos primero
       })
     ).subscribe(filteredGastos => {
       this.dataSource.data = filteredGastos;

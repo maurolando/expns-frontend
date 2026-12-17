@@ -1,0 +1,66 @@
+<mat-card class="metas-card mat-elevation-z4">
+  <div class="metas-header">
+    <h2>Metas a corto y largo plazo</h2>
+    <button mat-flat-button color="primary" (click)="abrir()">
+      <mat-icon>flag</mat-icon> Nueva meta
+    </button>
+  </div>
+
+  <ng-container *ngIf="metas$ | async as metas; else cargando">
+    <p *ngIf="metas.length === 0" class="vacio">
+      Creá una meta (un viaje, un auto) y asignale ahorros de cualquier mes para ver cuánto te falta.
+    </p>
+
+    <div class="meta" *ngFor="let m of metas">
+      <div class="meta-fila">
+        <strong>{{ m.nombre }}</strong>
+        <span class="plazo">{{ plazoDe(m.fechaLimite) }}<ng-container *ngIf="m.fechaLimite"> · {{ m.fechaLimite | date:'dd/MM/yyyy' }}</ng-container></span>
+        <span class="acciones">
+          <button mat-icon-button (click)="abrir(m)" matTooltip="Editar" [attr.aria-label]="'Editar meta ' + m.nombre">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="eliminar(m)" matTooltip="Eliminar" [attr.aria-label]="'Eliminar meta ' + m.nombre">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </span>
+      </div>
+      <mat-progress-bar mode="determinate" [value]="porcentaje(m)" [attr.aria-label]="'Avance de ' + m.nombre"></mat-progress-bar>
+      <div class="meta-fila montos">
+        <span>{{ m.ahorrado | number:'1.0-0' }} de {{ m.monto | number:'1.0-0' }} Gs.</span>
+        <span>{{ porcentaje(m) | number:'1.0-0' }}%</span>
+      </div>
+    </div>
+  </ng-container>
+  <ng-template #cargando><app-skeleton [filas]="2"></app-skeleton></ng-template>
+</mat-card>
+
+<ng-template #formMeta>
+  <h2 mat-dialog-title>{{ editandoId ? 'Editar meta' : 'Nueva meta' }}</h2>
+  <mat-dialog-content>
+    <form [formGroup]="form" (ngSubmit)="guardar()" class="meta-form" id="form-meta">
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput formControlName="nombre" placeholder="Ej: Vacaciones" maxlength="60">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Monto</mat-label>
+        <input matInput appMiles inputmode="numeric" formControlName="monto">
+        <span matTextSuffix>Gs.</span>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha límite (opcional)</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="fechaLimite">
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+        <mat-hint>Hasta un año es corto plazo; más, largo.</mat-hint>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close>Cancelar</button>
+    <button mat-raised-button color="primary" type="submit" form="form-meta" [disabled]="form.invalid || guardando">
+      <mat-spinner *ngIf="guardando" diameter="18" class="spinner-boton"></mat-spinner>
+      {{ guardando ? 'Guardando...' : 'Guardar' }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>

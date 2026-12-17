@@ -5,7 +5,7 @@ import { Observable, combineLatest, Subject } from 'rxjs';
 import { finalize, map, startWith, switchMap, takeUntil } from 'rxjs/operators';
 import { ExpenseService } from 'src/app/services/expense/expense.service';
 import { IngresoService } from 'src/app/services/ingreso/ingreso.service';
-import { AhorroService, Ahorro } from 'src/app/services/ahorro/ahorro.service';
+import { AhorroService, Ahorro, MetaAhorro } from 'src/app/services/ahorro/ahorro.service';
 import { PersonaService, Persona } from 'src/app/services/persona/persona.service';
 import { NotificationService } from 'src/app/services/notification/notification.service';
 import { fromLocalISODate, periodoDe, toLocalISODate } from 'src/app/utils/date.util';
@@ -42,6 +42,7 @@ export class AhorrosComponent implements OnInit, OnDestroy {
   ahorroFaltante$!: Observable<number>;
   ahorrosList$!: Observable<Ahorro[]>;
   personas$!: Observable<Persona[]>;
+  metas$!: Observable<MetaAhorro[]>;
 
   savingForm: FormGroup;
 
@@ -66,12 +67,14 @@ export class AhorrosComponent implements OnInit, OnDestroy {
       fecha: [new Date(), Validators.required],
       personaId: [''],
       formaPago: ['Efectivo', Validators.required],
+      metaId: [''],
       descripcion: ['']
     });
   }
 
   ngOnInit(): void {
     this.personas$ = this.personaService.getPersonas();
+    this.metas$ = this.ahorroService.getMetas();
 
     // El mes del hogar puede no ser el del calendario (si cobran el 4, el 3 sigue siendo el mes anterior).
     this.hogarService.getConfig().pipe(takeUntil(this.destroy$)).subscribe(config => {
@@ -133,7 +136,7 @@ export class AhorrosComponent implements OnInit, OnDestroy {
     this.cargaRef.afterClosed().subscribe(() => {
       if (this.editandoId) {
         this.editandoId = null;
-        this.savingForm.reset({ monto: '', fecha: new Date(), personaId: '', formaPago: 'Efectivo', descripcion: '' });
+        this.savingForm.reset({ monto: '', fecha: new Date(), personaId: '', formaPago: 'Efectivo', metaId: '', descripcion: '' });
       }
     });
   }
@@ -146,6 +149,7 @@ export class AhorrosComponent implements OnInit, OnDestroy {
       fecha: fromLocalISODate(a.fecha),
       personaId: a.persona?.id ?? '',
       formaPago: a.formaPago || 'Efectivo',
+      metaId: a.meta?.id ?? '',
       descripcion: a.descripcion ?? ''
     });
     this.abrirCargaAhorro();
@@ -158,8 +162,8 @@ export class AhorrosComponent implements OnInit, OnDestroy {
       
       const peticion = this.editandoId
         // En la edición, persona vacía va como undefined: el backend deja la que tenía.
-        ? this.ahorroService.updateAhorro(this.editandoId, v.monto, formattedDate, v.personaId || undefined, v.descripcion ?? '', v.formaPago)
-        : this.ahorroService.createAhorro(v.monto, formattedDate, v.personaId || null, v.descripcion || '', v.formaPago);
+        ? this.ahorroService.updateAhorro(this.editandoId, v.monto, formattedDate, v.personaId || undefined, v.descripcion ?? '', v.formaPago, v.metaId || null)
+        : this.ahorroService.createAhorro(v.monto, formattedDate, v.personaId || null, v.descripcion || '', v.formaPago, v.metaId || null);
       const editando = !!this.editandoId;
       this.guardando = true;
       peticion
@@ -171,7 +175,8 @@ export class AhorrosComponent implements OnInit, OnDestroy {
               monto: '',
               descripcion: '',
               fecha: new Date(),
-              personaId: ''
+              personaId: '',
+              metaId: ''
             });
             this.savingForm.markAsPristine();
             this.savingForm.markAsUntouched();

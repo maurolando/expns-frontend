@@ -1,0 +1,59 @@
+.metas-card {
+  margin-top: 24px;
+  padding: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.metas-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+}
+
+.vacio,
+.plazo,
+.montos {
+  color: var(--text-secondary);
+}
+
+.meta {
+  padding: 12px 0;
+}
+
+.meta-fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.plazo {
+  font-size: 0.85rem;
+}
+
+.acciones {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.montos {
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 0.9rem;
+}
+
+.meta-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px; // sin esto el borde del diálogo corta la etiqueta del primer campo
+}

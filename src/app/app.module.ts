@@ -58,6 +58,7 @@ import { ChangePasswordDialogComponent } from './components/change-password-dial
 import { IngresoListComponent } from './components/ingreso-list/ingreso-list.component';
 import { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
 import { AhorrosComponent } from './components/ahorros/ahorros.component';
+import { MetasAhorroComponent } from './components/metas-ahorro/metas-ahorro.component';
 import { ShoppingListComponent } from './components/shopping-list/shopping-list.component';
 import { CuotasDialogComponent } from './components/cuotas-dialog/cuotas-dialog.component';
 import { MilesDirective } from './directives/miles.directive';
@@ -109,6 +110,7 @@ import { SkeletonComponent } from './components/skeleton/skeleton.component';
     ChangePasswordDialogComponent,
     ConfirmDialogComponent,
     AhorrosComponent,
+    MetasAhorroComponent,
     ShoppingListComponent,
     CuotasDialogComponent,
     MilesDirective,

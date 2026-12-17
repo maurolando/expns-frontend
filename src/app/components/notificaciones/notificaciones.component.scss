@@ -1,0 +1,24 @@
+.tarjeta {
+  max-width: 640px;
+  margin-bottom: 24px;
+  padding: 24px;
+  align-items: flex-start;
+  gap: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  p,
+  small {
+    color: var(--text-secondary);
+  }
+
+  small {
+    display: block;
+  }
+}

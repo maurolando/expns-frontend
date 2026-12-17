@@ -8,6 +8,7 @@ import { CategoriaListComponent } from './components/categoria-list/categoria-li
 import { LoginComponent } from './components/login/login.component';
 import { AhorrosComponent } from './components/ahorros/ahorros.component';
 import { ShoppingListComponent } from './components/shopping-list/shopping-list.component';
+import { NotificacionesComponent } from './components/notificaciones/notificaciones.component';
 import { AuthGuard } from './guards/auth.guard';
 
 const routes: Routes = [
@@ -20,7 +21,8 @@ const routes: Routes = [
   { path: 'ingresos', component: IngresoListComponent, canActivate: [AuthGuard] },
   { path: 'categorias', component: CategoriaListComponent, canActivate: [AuthGuard] },
   { path: 'ahorros', component: AhorrosComponent, canActivate: [AuthGuard] },
-  { path: 'compras', component: ShoppingListComponent, canActivate: [AuthGuard] }
+  { path: 'compras', component: ShoppingListComponent, canActivate: [AuthGuard] },
+  { path: 'notificaciones', component: NotificacionesComponent, canActivate: [AuthGuard] }
 ];
 
 @NgModule({

@@ -1,0 +1,49 @@
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">Notificaciones</h1>
+  </div>
+
+  <p *ngIf="error">No se pudo cargar la configuración. Probá de nuevo en un momento.</p>
+  <app-skeleton *ngIf="!config && !error" [filas]="3"></app-skeleton>
+
+  <ng-container *ngIf="config">
+    <mat-card class="tarjeta">
+      <h2>En este dispositivo</h2>
+      <p *ngIf="!config.clavePublica; else disponible">El servidor todavía no tiene configurado el envío de notificaciones.</p>
+      <ng-template #disponible>
+        <p *ngIf="!soportado; else estado">
+          Este navegador no permite recibirlas. En iPhone, primero instalá la app desde Compartir → «Agregar a inicio» y abrila desde ahí.
+        </p>
+        <ng-template #estado>
+          <ng-container *ngIf="(activoAca$ | async) === true; else inactivo">
+            <p>Activadas: llegan aunque la app esté cerrada.</p>
+            <button mat-stroked-button [disabled]="cambiando" (click)="desactivar()">Desactivar</button>
+          </ng-container>
+          <ng-template #inactivo>
+            <p>Desactivadas. Hay que activarlas en cada celular o computadora donde las quieras.</p>
+            <button mat-flat-button color="primary" [disabled]="cambiando" (click)="activar()">
+              <mat-spinner *ngIf="cambiando" diameter="18" class="spinner-boton"></mat-spinner>
+              {{ cambiando ? 'Activando...' : 'Activar' }}
+            </button>
+          </ng-template>
+        </ng-template>
+      </ng-template>
+    </mat-card>
+
+    <mat-card class="tarjeta" [formGroup]="form">
+      <h2>Qué querés recibir</h2>
+      <mat-slide-toggle formControlName="vencimientos" color="primary">
+        Vencimientos de gastos fijos
+        <small>3 días antes y el día que vencen, si siguen sin pagar.</small>
+      </mat-slide-toggle>
+      <mat-slide-toggle formControlName="reporte" color="primary">
+        Reporte del mes
+        <small>Cuando termina el mes y ya se puede descargar.</small>
+      </mat-slide-toggle>
+      <mat-slide-toggle formControlName="inactividad" color="primary">
+        Recordatorio para cargar gastos
+        <small>Si pasan 3 días seguidos sin que entres.</small>
+      </mat-slide-toggle>
+    </mat-card>
+  </ng-container>
+</div>

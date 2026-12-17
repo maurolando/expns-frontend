@@ -6,6 +6,7 @@ import { PersonaService, Persona } from 'src/app/services/persona/persona.servic
 import { Categoria, ExpenseService } from 'src/app/services/expense/expense.service';
 import { Observable, finalize } from 'rxjs';
 import { NotificationService } from 'src/app/services/notification/notification.service';
+import { AuthService } from 'src/app/services/auth/auth.service';
 import { fromLocalISODate, toLocalISODate } from 'src/app/utils/date.util';
 
 @Component({
@@ -31,6 +32,7 @@ export class IngresoFormComponent implements OnInit {
     private personaService: PersonaService,
     private expenseService: ExpenseService,
     private notify: NotificationService,
+    private auth: AuthService,
     public dialogRef: MatDialogRef<IngresoFormComponent>,
     @Optional() @Inject(MAT_DIALOG_DATA) public ingreso: Ingreso | null
   ) {
@@ -38,7 +40,8 @@ export class IngresoFormComponent implements OnInit {
       monto: ['', [Validators.required, Validators.min(0.01)]],
       fecha: [new Date(), Validators.required],
       categoriaId: ['', Validators.required],
-      personaId: ['', Validators.required],
+      // #104: casi siempre carga quien está logueado; se puede cambiar.
+      personaId: [this.auth.getUsuarioActual()?.id ?? '', Validators.required],
       formaPago: ['Efectivo', Validators.required],
       recurrent: [false]
     });

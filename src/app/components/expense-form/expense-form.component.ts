@@ -5,6 +5,7 @@ import { Observable, finalize } from 'rxjs';
 import { Categoria, ExpenseService, Gasto } from 'src/app/services/expense/expense.service';
 import { Persona, PersonaService } from 'src/app/services/persona/persona.service';
 import { NotificationService } from 'src/app/services/notification/notification.service';
+import { AuthService } from 'src/app/services/auth/auth.service';
 import { fromLocalISODate, toLocalISODate } from 'src/app/utils/date.util';
 
 @Component({
@@ -27,6 +28,7 @@ export class ExpenseFormComponent implements OnInit {
     private service: ExpenseService,
     private personaService: PersonaService,
     private notify: NotificationService,
+    private auth: AuthService,
     public dialogRef: MatDialogRef<ExpenseFormComponent>,
     @Optional() @Inject(MAT_DIALOG_DATA) private gastoAEditar: Gasto | null
   ) {
@@ -35,7 +37,8 @@ export class ExpenseFormComponent implements OnInit {
       categoriaId: ['', Validators.required],
       date: [new Date(), Validators.required],
       description: [''],
-      personaId: ['', Validators.required],
+      // #104: casi siempre carga quien está logueado; se puede cambiar.
+      personaId: [this.auth.getUsuarioActual()?.id ?? '', Validators.required],
       formaPago: ['Efectivo', Validators.required],
       // Un gasto variable normalmente ya se pagó al momento de registrarlo:
       // arranca en true para que impacte el balance sin un segundo paso.

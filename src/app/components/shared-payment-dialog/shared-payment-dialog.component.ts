@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { Persona, PersonaService } from 'src/app/services/persona/persona.service';
 import { ExpenseService, Gasto } from 'src/app/services/expense/expense.service';
 import { NotificationService } from 'src/app/services/notification/notification.service';
+import { AuthService } from 'src/app/services/auth/auth.service';
 import { toLocalISODate } from 'src/app/utils/date.util';
 
 @Component({
@@ -33,11 +34,12 @@ export class SharedPaymentDialogComponent implements OnInit {
     private personaService: PersonaService,
     private expenseService: ExpenseService,
     private notify: NotificationService,
+    private auth: AuthService,
     public dialogRef: MatDialogRef<SharedPaymentDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: Gasto
   ) {
     this.form = this.fb.group({
-      personaId: ['', Validators.required],
+      personaId: [this.auth.getUsuarioActual()?.id ?? '', Validators.required],
       monto: [this.faltante, [Validators.required, Validators.min(0.01)]],
       formaPago: ['Efectivo', Validators.required],
       fecha: [new Date(), Validators.required]

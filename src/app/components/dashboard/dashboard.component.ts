@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
 import { CierreResult, ExpenseService, Gasto, ResumenCuotas, SaldoPersona } from 'src/app/services/expense/expense.service';
-import { IngresoService } from 'src/app/services/ingreso/ingreso.service';
-import { AhorroService } from 'src/app/services/ahorro/ahorro.service';
+import { Ingreso, IngresoService } from 'src/app/services/ingreso/ingreso.service';
+import { Ahorro, AhorroService } from 'src/app/services/ahorro/ahorro.service';
 import { Observable, combineLatest, map, startWith, switchMap, Subject, takeUntil, shareReplay, catchError, of, finalize } from 'rxjs';
 import { FormControl } from '@angular/forms';
 import { ChartConfiguration, ChartData, ChartType } from 'chart.js';
@@ -16,6 +16,8 @@ import { HogarService } from 'src/app/services/hogar/hogar.service';
 import { periodoDe } from 'src/app/utils/date.util';
 import { AjusteBalanceDialogComponent } from '../ajuste-balance-dialog/ajuste-balance-dialog.component';
 import { AuthService } from 'src/app/services/auth/auth.service';
+import { PersonaService } from 'src/app/services/persona/persona.service';
+import { salidasDe } from '../ingreso-list/ingreso-list.component';
 
 export interface DueAlert {
   type: 'OVERDUE' | 'DUE_SOON';
@@ -25,6 +27,16 @@ export interface DueAlert {
 
 const STORAGE_MONTH_KEY = 'dashboard_selectedMonth';
 const STORAGE_YEAR_KEY = 'dashboard_selectedYear';
+
+const sumar = (movimientos: { monto: number }[]) => movimientos.reduce((acc, m) => acc + m.monto, 0);
+
+/** Ingresos - gastos pagados - ahorros de una persona; de un compartido, solo lo que aportó. */
+export function saldoDe(personaId: string | undefined, gastos: Gasto[], ingresos: Ingreso[], ahorros: Ahorro[]) {
+  const ingresado = sumar(ingresos.filter(i => i.persona?.id === personaId));
+  const gastado = sumar(salidasDe(gastos.filter(g => g.pagado)).filter(s => s.personaId === personaId));
+  const ahorrado = sumar(ahorros.filter(a => a.persona?.id === personaId));
+  return { ingresos: ingresado, gastos: gastado, ahorros: ahorrado, saldo: ingresado - gastado - ahorrado };
+}
 
 @Component({
   selector: 'app-dashboard',
@@ -51,8 +63,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   totalIncome$!: Observable<number>;
   totalSavings$!: Observable<number>;
   balance$!: Observable<number>;
-  /** #83: el saldo de quien está logueado; null si vive solo en el hogar. */
-  miSaldo$!: Observable<SaldoPersona | null>;
+  /** #83: el saldo de quien está logueado. */
+  miSaldo$!: Observable<Omit<SaldoPersona, 'persona'>>;
+  /** Quien vive solo en el hogar no ve su saldo aparte: sería igual al global. */
+  hayVariasPersonas$!: Observable<boolean>;
   count$!: Observable<number>;
   pendingExpenses$!: Observable<Gasto[]>;
   lastDates$!: Observable<any>;
@@ -91,7 +105,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private notify: NotificationService,
     private route: ActivatedRoute,
     private hogarService: HogarService,
-    private auth: AuthService
+    private auth: AuthService,
+    private personaService: PersonaService
   ) {
     this.vista = this.route.snapshot.data['vista'] ?? 'resumen';
   }
@@ -121,7 +136,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         return combineLatest([
           this.expenseService.getGastos(m, y),
           this.ingresoService.getIngresos(m, y),
-          this.expenseService.getGlobalBalance(m, y),
+          this.expenseService.getAjustesBalance(m!, y!),
           this.ahorroService.getAhorros(m, y),
           this.expenseService.getPresupuestos(m, y)
         ]);
@@ -155,14 +170,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.totalSavings$ = data$.pipe(
       map(([_, __, ___, ahorros]) => ahorros.reduce((acc, a) => acc + a.monto, 0))
     );
-    this.balance$ = data$.pipe(map(([_, __, balance]) => balance));
-    // Cuelga de data$ y no de filter$: así se recalcula cuando una mutación refresca gastos o ingresos.
-    this.miSaldo$ = data$.pipe(
-      switchMap(() => this.expenseService.getSaldosPorPersona(this.monthControl.value!, this.yearControl.value!)),
-      map(saldos => saldos.length > 1
-        ? saldos.find(s => s.persona.id === this.auth.getUsuarioActual()?.id) ?? null
-        : null)
-    );
+    // El balance y mi saldo salen de lo que ya se cargó, con las mismas cuentas que getGlobalBalance
+    // y getSaldosPorPersona en el backend: pedirlos aparte los mostraba más tarde que al resto.
+    this.balance$ = data$.pipe(map(([gastos, ingresos, ajustes, ahorros]) =>
+      sumar(ingresos) - sumar(gastos.filter(g => g.pagado).map(g => ({ monto: g.amount }))) - sumar(ahorros) + sumar(ajustes)));
+    this.miSaldo$ = data$.pipe(map(([gastos, ingresos, , ahorros]) =>
+      saldoDe(this.auth.getUsuarioActual()?.id, gastos, ingresos, ahorros)));
+    this.hayVariasPersonas$ = this.personaService.getPersonas().pipe(map(personas => personas.length > 1));
     this.count$ = data$.pipe(map(([gastos]) => gastos.length));
     
     this.lastDates$ = listo$.pipe(switchMap(() => this.expenseService.getLastDates()));
@@ -280,16 +294,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
    */
   private irAlPeriodoActual(): Observable<void> {
     return this.hogarService.cerrarPendientes().pipe(
-      switchMap(cerrados => this.hogarService.getConfig().pipe(map(config => ({ cerrados, config })))),
-      map(({ cerrados, config }) => {
-        if (cerrados === 0 && localStorage.getItem(STORAGE_MONTH_KEY)) return;
-        const { mes, anio } = periodoDe(new Date(), config.diaInicioMes);
-        this.yearControl.setValue(anio);
-        this.monthControl.setValue(mes);
-        if (cerrados > 0) {
-          const label = this.months.find(x => x.value === mes)?.label;
-          this.notify.success(`Arrancó ${label}: se copiaron los gastos e ingresos fijos.`);
-        }
+      switchMap(cerrados => {
+        if (cerrados === 0 && localStorage.getItem(STORAGE_MONTH_KEY)) return of(undefined);
+        return this.hogarService.getConfig().pipe(map(config => {
+          const { mes, anio } = periodoDe(new Date(), config.diaInicioMes);
+          this.yearControl.setValue(anio);
+          this.monthControl.setValue(mes);
+          if (cerrados > 0) {
+            const label = this.months.find(x => x.value === mes)?.label;
+            this.notify.success(`Arrancó ${label}: se copiaron los gastos e ingresos fijos.`);
+          }
+        }));
       }),
       // Si falla, el dashboard igual tiene que cargar el mes elegido.
       catchError(err => {

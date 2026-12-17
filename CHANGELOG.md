@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.19.1](https://github.com/maurolando/expns-frontend/compare/v1.19.0...v1.19.1) (2026-12-17)
+
+
+### Performance Improvements
+
+* las tarjetas del balance cargan juntas y con menos esperas ([cb27b8c](https://github.com/maurolando/expns-frontend/commit/cb27b8c6e46d609326c3c90d9a7abe531de19703))
+
 ## [1.19.0](https://github.com/maurolando/expns-frontend/compare/v1.18.0...v1.19.0) (2026-12-17)
 
 

@@ -59,6 +59,7 @@ import { IngresoListComponent } from './components/ingreso-list/ingreso-list.com
 import { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
 import { AhorrosComponent } from './components/ahorros/ahorros.component';
 import { ShoppingListComponent } from './components/shopping-list/shopping-list.component';
+import { NotificacionesComponent } from './components/notificaciones/notificaciones.component';
 import { CuotasDialogComponent } from './components/cuotas-dialog/cuotas-dialog.component';
 import { MilesDirective } from './directives/miles.directive';
 import { ContadorDirective } from './directives/contador.directive';
@@ -110,6 +111,7 @@ import { SkeletonComponent } from './components/skeleton/skeleton.component';
     ConfirmDialogComponent,
     AhorrosComponent,
     ShoppingListComponent,
+    NotificacionesComponent,
     CuotasDialogComponent,
     MilesDirective,
     ContadorDirective,

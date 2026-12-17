@@ -9,6 +9,7 @@ import { LayoutService } from './services/layout/layout.service';
 import { AuthService } from './services/auth/auth.service';
 import { NotificationService } from './services/notification/notification.service';
 import { environment } from 'src/environments/environment';
+import { AvisosService } from './services/avisos/avisos.service';
 import { ActualizacionService } from './services/pwa/actualizacion.service';
 
 @Component({
@@ -46,6 +47,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private router: Router,
     private layout: LayoutService,
     private actualizacion: ActualizacionService,
+    private avisos: AvisosService,
     private apollo: Apollo,
     private dialog: MatDialog
   ) {}
@@ -73,6 +75,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.actualizacion.iniciar();
+    this.avisos.iniciar();
     this.checkConnection();
     // Check connection every 5 seconds
     this.connectionIntervalId = setInterval(() => {
@@ -115,6 +118,8 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   logout() {
+    // Si no, al próximo que use este dispositivo le llegarían las notificaciones de esta cuenta.
+    this.avisos.desactivar().catch(e => console.error('Error al desactivar las notificaciones:', e));
     this.auth.cerrarSesion();
     // Sin esto, la próxima cuenta que entre en este navegador ve por un momento los datos de esta.
     this.apollo.client.clearStore();

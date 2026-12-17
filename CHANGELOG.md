@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.19.0](https://github.com/maurolando/expns-frontend/compare/v1.18.0...v1.19.0) (2026-12-17)
+
+
+### Features
+
+* gastos, ingresos y aportes arrancan con la persona logueada ([#104](https://github.com/maurolando/expns-frontend/issues/104)) ([50e94d3](https://github.com/maurolando/expns-frontend/commit/50e94d3cd2871e476e1b35e3303324b017b3c44e))
+* metas de ahorro a corto y largo plazo ([#103](https://github.com/maurolando/expns-frontend/issues/103)) ([abc50b6](https://github.com/maurolando/expns-frontend/commit/abc50b6f9ff9163fc7837db4720afe92516b3338))
+* notificaciones push y su configuración ([#102](https://github.com/maurolando/expns-frontend/issues/102)) ([1189f3c](https://github.com/maurolando/expns-frontend/commit/1189f3cc44271596a52caa79bd1aa0ed3745a894))
+
+
+### Bug Fixes
+
+* etiqueta del monto de la meta cortada ([#103](https://github.com/maurolando/expns-frontend/issues/103)) ([55d5b47](https://github.com/maurolando/expns-frontend/commit/55d5b474c6a3fb10ec2c4a01ef9c8a3eafafdca7))
+
 ## [1.18.0](https://github.com/maurolando/expns-frontend/compare/v1.17.0...v1.18.0) (2026-12-07)
 
 
